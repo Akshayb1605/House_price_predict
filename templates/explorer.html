@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Blockchain Explorer — MedChain{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>// Blockchain Explorer</h1>
+    <p>Inspect every block in the MedChain ledger. {{ chain|length }} blocks total.</p>
+</div>
+
+<div class="{{ 'valid-banner ok' if is_valid else 'valid-banner err' }}">
+    <span>{{ '✓' if is_valid else '✗' }}</span>
+    <span>{{ message }}</span>
+</div>
+
+<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+    <a href="/api/chain" target="_blank" class="btn btn-ghost" style="font-size:0.78rem;">📄 Raw JSON API</a>
+    <a href="/api/validate" target="_blank" class="btn btn-ghost" style="font-size:0.78rem;">✅ Validate API</a>
+</div>
+
+{% for block in chain|reverse %}
+<div class="block-card {{ 'genesis' if block.index == 0 }}">
+    <div class="block-index">Block #{{ block.index }}</div>
+
+    <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
+        {% if block.index == 0 %}
+            <span class="tag green">Genesis</span>
+        {% else %}
+            <span class="tag">Medical Record</span>
+        {% endif %}
+        <span style="font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);">{{ block.timestamp }}</span>
+    </div>
+
+    {% if block.index == 0 %}
+        <div style="font-size:0.85rem;color:var(--text-dim);">{{ block.data.message }}</div>
+    {% else %}
+        <div style="margin-bottom:0.5rem;">
+            <span style="font-size:0.85rem;">
+                🧑 <strong>{{ block.data.patient_name }}</strong>
+                &nbsp;→&nbsp;
+                🩺 {{ block.data.doctor_name }}
+            </span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.3rem;">
+            <strong>Dx:</strong> {{ block.data.diagnosis }}
+        </div>
+        <div style="font-size:0.82rem;color:var(--text-dim);">
+            💊 {{ block.data.prescription }}
+        </div>
+    {% endif %}
+
+    <hr class="divider">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">
+        <div>
+            <div style="font-size:0.7rem;color:var(--text-dim);font-family:var(--mono);margin-bottom:0.3rem;">BLOCK HASH</div>
+            <span class="hash valid">{{ block.hash }}</span>
+        </div>
+        <div>
+            <div style="font-size:0.7rem;color:var(--text-dim);font-family:var(--mono);margin-bottom:0.3rem;">PREV HASH</div>
+            <span class="hash">{{ block.previous_hash }}</span>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:1.5rem;margin-top:0.8rem;">
+        <div style="font-size:0.75rem;color:var(--text-dim);">
+            <span style="font-family:var(--mono);">Nonce:</span> {{ block.nonce }}
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-dim);">
+            <span style="font-family:var(--mono);">Index:</span> {{ block.index }}
+        </div>
+    </div>
+</div>
+
+{% if not loop.last %}
+<div class="chain-arrow">↑ linked ↑</div>
+{% endif %}
+{% endfor %}
+
+{% endblock %}

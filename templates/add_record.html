@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Add Medical Record — MedChain{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>// Add Medical Record</h1>
+    <p>This record will be hashed and permanently added to the blockchain.</p>
+</div>
+
+{% if accessible_patients %}
+<div class="grid-2">
+    <div>
+        <div class="card">
+            <div class="card-title">New Record</div>
+            <form method="POST">
+                <div class="form-group">
+                    <label>Select Patient</label>
+                    <select name="patient_id" required>
+                        <option value="">-- Choose Patient --</option>
+                        {% for pid in accessible_patients %}
+                        <option value="{{ pid }}">{{ users[pid].name }} (@{{ pid }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Diagnosis</label>
+                    <input type="text" name="diagnosis" placeholder="e.g. Hypertension Stage 1" required>
+                </div>
+                <div class="form-group">
+                    <label>Prescription</label>
+                    <input type="text" name="prescription" placeholder="e.g. Amlodipine 5mg once daily" required>
+                </div>
+                <div class="form-group">
+                    <label>Clinical Notes</label>
+                    <textarea name="notes" placeholder="Additional observations, follow-up instructions..."></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">
+                    ⛏ Mine & Add to Chain
+                </button>
+            </form>
+        </div>
+    </div>
+    <div>
+        <div class="card">
+            <div class="card-title">What Happens Next?</div>
+            <div style="font-size:0.83rem;color:var(--text-dim);line-height:2;">
+                <div>🔢 A new Block object is created with your data</div>
+                <div>🔗 It takes the hash of the previous block</div>
+                <div>⚙️ Proof-of-Work mining runs (nonce iteration)</div>
+                <div>✅ Block is appended to the chain permanently</div>
+                <div>🔒 Patient can now see this record immutably</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">SHA-256 Structure</div>
+            <div class="hash" style="font-size:0.7rem;line-height:1.8;">
+                SHA256(<br>
+                &nbsp;&nbsp;index + timestamp +<br>
+                &nbsp;&nbsp;patient_id + diagnosis +<br>
+                &nbsp;&nbsp;prescription + notes +<br>
+                &nbsp;&nbsp;previous_hash + nonce<br>
+                ) = block.hash
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <p style="color:var(--text-dim);">No patients have granted you access yet. Patients need to grant access from their dashboard first.</p>
+    <br>
+    <a href="/doctor/dashboard" class="btn btn-ghost">← Back to Dashboard</a>
+</div>
+{% endif %}
+
+{% endblock %}

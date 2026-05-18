@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Login — MedChain{% endblock %}
+{% block content %}
+<style>
+    .auth-wrap { max-width: 420px; margin: 3rem auto; }
+    .auth-wrap h1 { font-family: var(--mono); font-size: 1.3rem; color: var(--accent); margin-bottom: 0.3rem; }
+    .auth-wrap p  { color: var(--text-dim); font-size: 0.88rem; margin-bottom: 1.5rem; }
+    .auth-foot    { margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--text-dim); }
+    .auth-foot a  { color: var(--accent); text-decoration: none; }
+</style>
+
+<div class="auth-wrap">
+    <h1>// Login</h1>
+    <p>Access your MedChain account</p>
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="your_username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">Login →</button>
+        </form>
+    </div>
+    <div class="auth-foot">No account? <a href="/register">Register here</a></div>
+</div>
+{% endblock %}

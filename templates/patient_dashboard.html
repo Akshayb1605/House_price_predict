@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard — MedChain{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>// Patient Dashboard</h1>
+    <p>Welcome, {{ user.name }} &nbsp;<span class="role-badge patient">Patient</span></p>
+</div>
+
+<!-- Stats -->
+<div class="grid-3">
+    <div class="card stat">
+        <span class="stat-num">{{ records|length }}</span>
+        <div class="stat-label">Medical Records</div>
+    </div>
+    <div class="card stat">
+        <span class="stat-num">{{ granted|length }}</span>
+        <div class="stat-label">Doctors with Access</div>
+    </div>
+    <div class="card stat">
+        <span class="stat-num">{{ doctors|length }}</span>
+        <div class="stat-label">Total Doctors</div>
+    </div>
+</div>
+
+<!-- Access Control -->
+<div class="card">
+    <div class="card-title">Access Control</div>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:1rem;">
+        Manage which doctors can view your records. You are in full control.
+    </p>
+
+    {% if doctors %}
+        {% for doctor in doctors %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.7rem 0;border-bottom:1px solid var(--border);">
+            <div>
+                <span style="font-size:0.9rem;">🩺 {{ users[doctor].name }}</span>
+                <span style="font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);margin-left:0.5rem;">@{{ doctor }}</span>
+            </div>
+            <div>
+                {% if doctor in granted %}
+                    <span class="tag green" style="margin-right:0.5rem;">Access Granted</span>
+                    <form method="POST" action="/patient/revoke_access" style="display:inline;">
+                        <input type="hidden" name="doctor_id" value="{{ doctor }}">
+                        <button class="btn btn-danger" type="submit" style="font-size:0.75rem;padding:0.3rem 0.7rem;">Revoke</button>
+                    </form>
+                {% else %}
+                    <span class="tag red" style="margin-right:0.5rem;">No Access</span>
+                    <form method="POST" action="/patient/grant_access" style="display:inline;">
+                        <input type="hidden" name="doctor_id" value="{{ doctor }}">
+                        <button class="btn btn-success" type="submit" style="font-size:0.75rem;padding:0.3rem 0.7rem;">Grant</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:var(--text-dim);font-size:0.85rem;">No doctors registered yet.</p>
+    {% endif %}
+</div>
+
+<!-- Medical Records -->
+<div class="card">
+    <div class="card-title">Your Medical Records ({{ records|length }})</div>
+
+    {% if records %}
+        {% for record in records|reverse %}
+        <div class="record-item">
+            <div class="record-meta">
+                <span class="tag">Block #{{ record.index }}</span>
+                <span class="tag green">{{ record.data.date }}</span>
+                <span class="tag">Dr. {{ record.data.doctor_name }}</span>
+            </div>
+            <div style="margin-bottom:0.4rem;">
+                <strong style="font-size:0.9rem;color:var(--text);">{{ record.data.diagnosis }}</strong>
+            </div>
+            <div style="font-size:0.82rem;color:var(--text-dim);margin-bottom:0.4rem;">
+                💊 {{ record.data.prescription }}
+            </div>
+            {% if record.data.notes %}
+            <div style="font-size:0.82rem;color:var(--text-dim);">📝 {{ record.data.notes }}</div>
+            {% endif %}
+            <div style="margin-top:0.6rem;">
+                <span class="hash">{{ record.hash }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:var(--text-dim);font-size:0.85rem;">No medical records on chain yet. Ask your doctor to add one after granting access.</p>
+    {% endif %}
+</div>
+
+<a href="/explorer" class="btn btn-ghost">🔍 View Full Blockchain</a>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard — MedChain{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>// Doctor Dashboard</h1>
+    <p>Welcome, {{ user.name }} &nbsp;<span class="role-badge doctor">Doctor</span></p>
+</div>
+
+<div class="grid-2">
+    <div class="card stat">
+        <span class="stat-num">{{ accessible_patients|length }}</span>
+        <div class="stat-label">Patients with Access Granted</div>
+    </div>
+    <div class="card" style="display:flex;align-items:center;justify-content:center;">
+        <a href="/doctor/add_record" class="btn btn-primary" style="font-size:0.9rem;">➕ Add Medical Record</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">Accessible Patients</div>
+
+    {% if accessible_patients %}
+        {% for patient_id in accessible_patients %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.8rem 0;border-bottom:1px solid var(--border);">
+            <div>
+                <span style="font-size:0.9rem;">🧑 {{ users[patient_id].name }}</span>
+                <span style="font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);margin-left:0.5rem;">@{{ patient_id }}</span>
+            </div>
+            <a href="/doctor/view_records/{{ patient_id }}" class="btn btn-ghost" style="font-size:0.78rem;padding:0.3rem 0.8rem;">View Records</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:var(--text-dim);font-size:0.85rem;">
+            No patients have granted you access yet. Ask patients to grant access from their dashboard.
+        </p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-title">How It Works</div>
+    <div style="font-size:0.85rem;color:var(--text-dim);line-height:1.9;">
+        <div>1. Patient grants you access from their dashboard</div>
+        <div>2. You can then add medical records for that patient</div>
+        <div>3. Each record is hashed and stored as an immutable block</div>
+        <div>4. The patient can view the full history and revoke access anytime</div>
+    </div>
+</div>
+
+<a href="/explorer" class="btn btn-ghost">🔍 View Full Blockchain</a>
+{% endblock %}

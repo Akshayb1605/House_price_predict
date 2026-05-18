@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Records — MedChain{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>// Medical Records</h1>
+    <p>Patient: <strong>{{ patient_name }}</strong> — {{ records|length }} record(s) on chain</p>
+</div>
+
+<a href="/doctor/dashboard" class="btn btn-ghost" style="margin-bottom:1.5rem;">← Back</a>
+
+{% if records %}
+    {% for record in records|reverse %}
+    <div class="record-item">
+        <div class="record-meta">
+            <span class="tag">Block #{{ record.index }}</span>
+            <span class="tag green">{{ record.data.date }}</span>
+            <span class="tag">{{ record.data.doctor_name }}</span>
+        </div>
+        <div style="margin-bottom:0.5rem;">
+            <strong style="font-size:0.95rem;color:var(--text);">{{ record.data.diagnosis }}</strong>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text-dim);margin-bottom:0.4rem;">
+            💊 <strong>Prescription:</strong> {{ record.data.prescription }}
+        </div>
+        {% if record.data.notes %}
+        <div style="font-size:0.85rem;color:var(--text-dim);margin-bottom:0.6rem;">
+            📝 <strong>Notes:</strong> {{ record.data.notes }}
+        </div>
+        {% endif %}
+        <div style="margin-top:0.5rem;">
+            <div style="font-size:0.75rem;color:var(--text-dim);font-family:var(--mono);margin-bottom:0.2rem;">Block Hash:</div>
+            <span class="hash valid">{{ record.hash }}</span>
+        </div>
+        <div style="margin-top:0.4rem;">
+            <div style="font-size:0.75rem;color:var(--text-dim);font-family:var(--mono);margin-bottom:0.2rem;">Prev Hash:</div>
+            <span class="hash">{{ record.previous_hash }}</span>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p style="color:var(--text-dim);">No records on chain for this patient yet.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

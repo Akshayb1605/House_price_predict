@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}Tamper Lab — MedChain{% endblock %}
+{% block content %}
+<style>
+    .tamper-header {
+        background: rgba(255,69,96,0.06);
+        border: 1px solid rgba(255,69,96,0.3);
+        border-radius: 8px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    .tamper-header .icon { font-size: 2rem; flex-shrink: 0; }
+    .tamper-header h1 { font-family: var(--mono); font-size: 1.2rem; color: var(--danger); margin-bottom: 0.3rem; }
+    .tamper-header p  { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; }
+
+    .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px; height: 24px;
+        border-radius: 50%;
+        background: var(--danger);
+        color: #fff;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .step-row { display: flex; gap: 0.8rem; align-items: flex-start; margin-bottom: 0.8rem; }
+    .step-text { font-size: 0.85rem; color: var(--text-dim); line-height: 1.5; }
+    .step-text strong { color: var(--text); }
+
+    /* Tamper form card */
+    .tamper-card {
+        background: var(--surface);
+        border: 1px solid rgba(255,69,96,0.25);
+        border-radius: 8px;
+        padding: 1.4rem;
+        margin-bottom: 1rem;
+    }
+    .tamper-card .card-title { color: var(--danger); }
+
+    /* Validation result */
+    .result-valid {
+        background: rgba(0,255,157,0.07);
+        border: 1px solid var(--accent2);
+        border-radius: 8px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.2rem;
+        font-family: var(--mono);
+        font-size: 0.9rem;
+        color: var(--accent2);
+    }
+    .result-invalid {
+        background: rgba(255,69,96,0.07);
+        border: 1px solid var(--danger);
+        border-radius: 8px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.2rem;
+        font-family: var(--mono);
+        font-size: 0.9rem;
+        color: var(--danger);
+    }
+    .result-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .result-msg  { margin-bottom: 0.3rem; font-size: 1rem; }
+    .result-sub  { font-size: 0.78rem; color: var(--text-dim); }
+
+    /* Chain visual */
+    .chain-visual { margin-top: 1.5rem; }
+    .cv-block {
+        display: flex;
+        gap: 1rem;
+        align-items: stretch;
+        margin-bottom: 0.4rem;
+    }
+    .cv-num {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        width: 60px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 0.5rem;
+        border-right: 2px solid var(--border);
+    }
+    .cv-content {
+        flex: 1;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 0.7rem 1rem;
+        transition: border-color 0.3s, background 0.3s;
+    }
+    .cv-content.tampered {
+        border-color: var(--danger);
+        background: rgba(255,69,96,0.07);
+    }
+    .cv-content.broken {
+        border-color: var(--warn);
+        background: rgba(255,179,0,0.05);
+    }
+    .cv-content.ok {
+        border-color: rgba(0,255,157,0.3);
+    }
+    .cv-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .cv-label { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); }
+    .cv-val   { font-family: var(--mono); font-size: 0.72rem; color: var(--text); }
+    .cv-status {
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 3px;
+    }
+    .cv-status.ok      { background: rgba(0,255,157,0.1); color: var(--accent2); }
+    .cv-status.tampered{ background: rgba(255,69,96,0.1); color: var(--danger); }
+    .cv-status.broken  { background: rgba(255,179,0,0.1); color: var(--warn); }
+
+    .cv-arrow { text-align: right; padding-right: 1rem; color: var(--border); font-size: 0.8rem; font-family: var(--mono); margin-bottom: 0.4rem; }
+    .cv-arrow.broken-link { color: var(--danger); }
+
+    /* Fields highlight */
+    .field-changed {
+        color: var(--danger);
+        font-weight: 700;
+    }
+
+    /* Reset btn */
+    .reset-section {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .reset-section p { font-size: 0.82rem; color: var(--text-dim); }
+</style>
+
+<div class="tamper-header">
+    <div class="icon">🔬</div>
+    <div>
+        <h1>Tamper Lab — Security Demo</h1>
+        <p>
+            Simulate what happens when an attacker tries to silently modify medical record data.
+            The blockchain's hash chain will detect any change instantly.
+            <strong style="color:var(--text);">This is for demonstration only — no real data is harmed.</strong>
+        </p>
+    </div>
+</div>
+
+
+
+<!-- Validation Status Banner -->
+{% if is_valid %}
+<div class="result-valid">
+    <div class="result-icon">✅</div>
+    <div class="result-msg">BLOCKCHAIN INTEGRITY: VERIFIED</div>
+    <div class="result-sub">All {{ full_chain|length }} blocks have valid hashes and correct linkage. No tampering detected.</div>
+</div>
+{% else %}
+<div class="result-invalid">
+    <div class="result-icon">🚨</div>
+    <div class="result-msg">BLOCKCHAIN INTEGRITY: COMPROMISED</div>
+    <div class="result-sub">{{ validation_message }}</div>
+</div>
+{% endif %}
+
+<!-- Visual Chain -->
+<div class="chain-visual card">
+    <div class="card-title">Live Chain State</div>
+    {% for block in full_chain %}
+        {% set blk_valid = namespace(ok=true, tampered=false, broken=false) %}
+
+        {% if not loop.first %}
+            {# We show broken link if prev_hash doesn't match - approximated visually #}
+        {% endif %}
+
+        <div class="cv-block">
+            <div class="cv-num">
+                {% if block.index == 0 %}GENESIS{% else %}#{{ block.index }}{% endif %}
+            </div>
+            <div class="cv-content {% if not is_valid and block.index > 0 %}{% if loop.index == 2 %}tampered{% elif loop.index > 2 %}broken{% else %}ok{% endif %}{% else %}ok{% endif %}">
+                <div class="cv-row" style="margin-bottom:0.5rem;">
+                    <div>
+                        {% if block.index == 0 %}
+                            <span style="font-size:0.85rem;color:var(--accent2);">Genesis Block</span>
+                        {% else %}
+                            <span style="font-size:0.85rem;color:var(--text);">
+                                🧑 {{ block.data.patient_name }} &nbsp;|&nbsp; Dx: <strong>{{ block.data.diagnosis }}</strong>
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        {% if not is_valid and block.index > 0 %}
+                            {% if loop.index == 2 %}
+                                <span class="cv-status tampered">✗ DATA CHANGED</span>
+                            {% elif loop.index > 2 %}
+                                <span class="cv-status broken">⚠ HASH MISMATCH</span>
+                            {% else %}
+                                <span class="cv-status ok">✓ OK</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="cv-status ok">✓ VALID</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+                    <div>
+                        <div class="cv-label">HASH</div>
+                        <div class="cv-val">{{ block.hash[:32] }}...</div>
+                    </div>
+                    {% if block.index > 0 %}
+                    <div>
+                        <div class="cv-label">PREV HASH</div>
+                        <div class="cv-val">{{ block.previous_hash[:32] }}...</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% if not loop.last %}
+        <div class="cv-arrow {% if not is_valid and loop.index >= 2 %}broken-link{% endif %}">
+            {% if not is_valid and loop.index >= 2 %}✗ broken link{% else %}↓ linked{% endif %}
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Tamper Forms -->
+<div style="margin-top:1.5rem;">
+    <div class="card-title" style="margin-bottom:1rem;font-family:var(--mono);font-size:0.75rem;color:var(--accent);letter-spacing:0.15em;text-transform:uppercase;">
+        Choose a Block to Tamper
+    </div>
+
+    {% for block in blocks %}
+    <div class="tamper-card">
+        <div class="card-title">Block #{{ block.index }} — {{ block.data.patient_name }} ({{ block.data.date }})</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:1rem;font-size:0.82rem;">
+            <div><span style="color:var(--text-dim);">Diagnosis: </span><span style="color:var(--text);">{{ block.data.diagnosis }}</span></div>
+            <div><span style="color:var(--text-dim);">Prescription: </span><span style="color:var(--text);">{{ block.data.prescription }}</span></div>
+            <div><span style="color:var(--text-dim);">Doctor: </span><span style="color:var(--text);">{{ block.data.doctor_name }}</span></div>
+            <div><span style="color:var(--text-dim);">Notes: </span><span style="color:var(--text);">{{ block.data.notes }}</span></div>
+        </div>
+
+        <form method="POST" action="/tamper/apply" style="display:flex;gap:0.8rem;flex-wrap:wrap;align-items:flex-end;">
+            <input type="hidden" name="block_index" value="{{ block.index }}">
+
+            <div class="form-group" style="margin:0;flex:1;min-width:120px;">
+                <label>Field to Change</label>
+                <select name="field" required>
+                    <option value="diagnosis">diagnosis</option>
+                    <option value="prescription">prescription</option>
+                    <option value="notes">notes</option>
+                    <option value="doctor_name">doctor_name</option>
+                    <option value="patient_name">patient_name</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin:0;flex:2;min-width:180px;">
+                <label>New Value (fake data)</label>
+                <input type="text" name="new_value" placeholder='e.g. "No illness found"' required>
+            </div>
+
+            <button class="btn btn-danger" type="submit" style="margin-bottom:1px;">
+                ✗ Tamper This Block
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Reset -->
+<div class="reset-section">
+    <form method="POST" action="/tamper/reset">
+        <button class="btn btn-success" type="submit">↺ Reset Chain to Original</button>
+    </form>
+    <p>Restores all 3 demo medical records and re-mines all blocks from scratch.</p>
+</div>
+
+{% endblock %}
